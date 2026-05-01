@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLUE WATER - Sistema Empresarial</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- ICONOS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- CHART -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+    <!-- =========================================
+         LOGIN PRINCIPAL
+    ========================================== -->
+    <section id="loginSection" class="login-container">
+
+        <div class="login-box">
+
+            <div class="login-header">
+                <h1>BLUE WATER</h1>
+                <p>Sistema Empresarial Premium</p>
+            </div>
+
+            <div class="login-form">
+
+                <label>Usuario</label>
+                <input type="text" id="username" placeholder="Ingrese usuario">
+
+                <label>Contraseña</label>
+                <input type="password" id="password" placeholder="Ingrese contraseña">
+
+                <button onclick="loginSystem()">
+                    <i class="fas fa-lock"></i> Ingresar
+                </button>
+
+                <p id="loginError" class="error-message"></p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================
+         SISTEMA PRINCIPAL
+    ========================================== -->
+    <div id="mainSystem" style="display:none;">
+
+        <!-- =========================
+             SIDEBAR
+        ========================== -->
+        <aside class="sidebar">
+
+            <div class="logo-section">
+                <h1>BLUE WATER</h1>
+                <p>Control Empresarial</p>
+            </div>
+
+            <nav>
+
+                <button onclick="showSection('dashboard')">
+                    <i class="fas fa-chart-line"></i> Panel Principal
+                </button>
+
+                <button onclick="showSection('routes')">
+                    <i class="fas fa-route"></i> Rutas
+                </button>
+
+                <button onclick="showSection('bottles')">
+                    <i class="fas fa-wine-bottle"></i> Botellas
+                </button>
+
+                <button onclick="showSection('seals')">
+                    <i class="fas fa-stamp"></i> Sellos
+                </button>
+
+                <button onclick="showSection('caps')">
+                    <i class="fas fa-circle"></i> Tapas
+                </button>
+
+                <button onclick="showSection('staff')">
+                    <i class="fas fa-users"></i> Personal
+                </button>
+
+                <button onclick="generateGeneralPDF()">
+                    <i class="fas fa-file-pdf"></i> PDF General
+                </button>
+
+                <button onclick="logoutSystem()">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </button>
+
+            </nav>
+
+        </aside>
+
+
+        <!-- =========================
+             MAIN CONTENT
+        ========================== -->
+        <main class="main-content">
+
+            <!-- HEADER -->
+            <header class="top-header">
+                <h2 id="sectionTitle">Panel Principal</h2>
+                <div class="date-display" id="currentDate"></div>
+            </header>
+
+
+            <!-- =========================================
+                 DASHBOARD
+            ========================================== -->
+            <section id="dashboard" class="content-section active">
+
+                <div class="cards-grid">
+
+                    <div class="info-card">
+                        <i class="fas fa-route"></i>
+                        <h3>Rutas</h3>
+                        <p id="routesTotal">0</p>
+                    </div>
+
+                    <div class="info-card">
+                        <i class="fas fa-wine-bottle"></i>
+                        <h3>Botellas</h3>
+                        <p id="bottlesTotal">0</p>
+                    </div>
+
+                    <div class="info-card">
+                        <i class="fas fa-stamp"></i>
+                        <h3>Sellos</h3>
+                        <p id="sealsTotal">0</p>
+                    </div>
+
+                    <div class="info-card">
+                        <i class="fas fa-circle"></i>
+                        <h3>Tapas</h3>
+                        <p id="capsTotal">0</p>
+                    </div>
+
+                    <div class="info-card">
+                        <i class="fas fa-users"></i>
+                        <h3>Personal</h3>
+                        <p id="staffTotal">0</p>
+                    </div>
+
+                </div>
+
+                <div class="chart-card">
+                    <h3>Coordinación General Empresarial</h3>
+                    <canvas id="mainChart"></canvas>
+                </div>
+
+            </section>
+
+
+            <!-- =========================================
+                 RUTAS
+            ========================================== -->
+            <section id="routes" class="content-section">
+
+                <div class="module-buttons">
+
+                    <button onclick="showRoute('ruta38')">Ruta 38</button>
+
+                    <button onclick="showRoute('rutaPuente')">
+                        Ruta Puente de la A
+                    </button>
+
+                    <button onclick="showRoute('vergeles')">
+                        Vergeles
+                    </button>
+
+                    <button onclick="showRoute('pancho')">
+                        Pancho
+                    </button>
+
+                </div>
+
+                <!-- FORMULARIO GENERAL DE RUTAS -->
+                <div id="routeFormSection" class="form-card">
+
+                    <h3 id="routeTitle">Control de Ruta</h3>
+
+                    <input type="date" id="routeDate">
+
+                    <input type="time" id="routeTime">
+
+                    <input type="number" id="pomasLoaded" placeholder="Pomas embarcadas">
+
+                    <input type="number" id="pomasSold" placeholder="Pomas vendidas">
+
+                    <input type="number" id="pomasEmpty" placeholder="Pomas vacías">
+
+                    <input type="number" id="pomasFull" placeholder="Pomas llenas">
+
+                    <input type="text" id="routeTotal" placeholder="Total automático" readonly>
+
+                    <button onclick="calculateRouteTotal()">
+                        Calcular Total
+                    </button>
+
+                    <button onclick="saveRouteRecord()">
+                        Guardar Registro
+                    </button>
+
+                </div>
+
+                <div class="table-card">
+                    <h3>Registro de Ruta</h3>
+                    <div id="routeRecords"></div>
+                </div>
+
+            </section>
+
+
+            <!-- =========================================
+                 BOTELLAS
+            ========================================== -->
+            <section id="bottles" class="content-section">
+
+                <div class="module-buttons">
+
+                    <button onclick="showBottleSection('bottlePurchase')">
+                        Compras
+                    </button>
+
+                    <button onclick="showBottleSection('bottleUsage')">
+                        Utilización
+                    </button>
+
+                </div>
+
+                <!-- COMPRAS -->
+                <div id="bottlePurchase" class="form-card">
+
+                    <h3>Compra de Botellas</h3>
+
+                    <input type="date" id="bottlePurchaseDate">
+
+                    <input type="file" id="bottleReceipt" accept="image/*">
+
+                    <input type="text" id="bottleSupplier" placeholder="Proveedor">
+
+                    <input type="text" id="bottleAddress" placeholder="Dirección">
+
+                    <input type="text" id="bottleResponsible" placeholder="Responsable">
+
+                    <input type="number" id="bottleQuantity" placeholder="Cantidad">
+
+                    <input type="number" id="bottleTotal" placeholder="Valor Total">
+
+                    <select id="bottlePaymentMethod">
+                        <option value="">Modo de pago</option>
+                        <option>Efectivo</option>
+                        <option>Cheque</option>
+                        <option>Transferencia</option>
+                    </select>
+
+                    <input type="number" id="bottlePaymentDays" placeholder="Días de pago (si cheque)">
+
+                    <button onclick="saveBottlePurchase()">
+                        Guardar Compra
+                    </button>
+
+                </div>
+
+                <!-- UTILIZACIÓN -->
+                <div id="bottleUsage" class="form-card" style="display:none;">
+
+                    <h3>Utilización de Botellas</h3>
+
+                    <input type="date" id="bottleUsageDate">
+
+                    <input type="number" id="bottleUsedQuantity" placeholder="Cantidad utilizada">
+
+                    <input type="text" id="bottleUsageResponsible" placeholder="Responsable">
+
+                    <button onclick="saveBottleUsage()">
+                        Guardar Utilización
+                    </button>
+
+                </div>
+
+                <div class="table-card">
+                    <h3>Registro de Botellas</h3>
+                    <div id="bottleRecords"></div>
+                </div>
+
+            </section>
+
+
+            <!-- =========================================
+                 SELLOS
+            ========================================== -->
+            <section id="seals" class="content-section">
+
+                <div class="module-buttons">
+
+                    <button onclick="showSealSection('sealPurchase')">
+                        Compras
+                    </button>
+
+                    <button onclick="showSealSection('sealUsage')">
+                        Utilización
+                    </button>
+
+                </div>
+
+                <div id="sealPurchase" class="form-card">
+
+                    <h3>Compra de Sellos</h3>
+
+                    <input type="date" id="sealPurchaseDate">
+
+                    <input type="file" id="sealReceipt" accept="image/*">
+
+                    <input type="text" id="sealSupplier" placeholder="Proveedor">
+
+                    <input type="text" id="sealAddress" placeholder="Dirección">
+
+                    <input type="text" id="sealResponsible" placeholder="Responsable">
+
+                    <input type="number" id="sealQuantity" placeholder="Cantidad">
+
+                    <input type="number" id="sealTotal" placeholder="Valor Total">
+
+                    <select id="sealPaymentMethod">
+                        <option value="">Modo de pago</option>
+                        <option>Efectivo</option>
+                        <option>Cheque</option>
+                        <option>Transferencia</option>
+                    </select>
+
+                    <input type="number" id="sealPaymentDays" placeholder="Días de pago (si cheque)">
+
+                    <button onclick="saveSealPurchase()">
+                        Guardar Compra
+                    </button>
+
+                </div>
+
+                <div id="sealUsage" class="form-card" style="display:none;">
+
+                    <h3>Utilización de Sellos</h3>
+
+                    <input type="date" id="sealUsageDate">
+
+                    <input type="number" id="sealUsedQuantity" placeholder="Cantidad utilizada">
+
+                    <input type="text" id="sealUsageResponsible" placeholder="Responsable">
+
+                    <button onclick="saveSealUsage()">
+                        Guardar Utilización
+                    </button>
+
+                </div>
+
+                <div class="table-card">
+                    <h3>Registro de Sellos</h3>
+                    <div id="sealRecords"></div>
+                </div>
+
+            </section>
+
+
+            <!-- =========================================
+                 TAPAS
+            ========================================== -->
+            <section id="caps" class="content-section">
+
+                <div class="module-buttons">
+
+                    <button onclick="showCapSection('capPurchase')">
+                        Compras
+                    </button>
+
+                    <button onclick="showCapSection('capUsage')">
+                        Utilización
+                    </button>
+
+                </div>
+
+                <div id="capPurchase" class="form-card">
+
+                    <h3>Compra de Tapas</h3>
+
+                    <input type="date" id="capPurchaseDate">
+
+                    <input type="file" id="capReceipt" accept="image/*">
+
+                    <input type="text" id="capSupplier" placeholder="Proveedor">
+
+                    <input type="text" id="capAddress" placeholder="Dirección">
+
+                    <input type="text" id="capResponsible" placeholder="Responsable">
+
+                    <input type="number" id="capQuantity" placeholder="Cantidad">
+
+                    <input type="number" id="capTotal" placeholder="Valor Total">
+
+                    <select id="capPaymentMethod">
+                        <option value="">Modo de pago</option>
+                        <option>Efectivo</option>
+                        <option>Cheque</option>
+                        <option>Transferencia</option>
+                    </select>
+
+                    <input type="number" id="capPaymentDays" placeholder="Días de pago (si cheque)">
+
+                    <button onclick="saveCapPurchase()">
+                        Guardar Compra
+                    </button>
+
+                </div>
+
+                <div id="capUsage" class="form-card" style="display:none;">
+
+                    <h3>Utilización de Tapas</h3>
+
+                    <input type="date" id="capUsageDate">
+
+                    <input type="number" id="capUsedQuantity" placeholder="Cantidad utilizada">
+
+                    <input type="text" id="capUsageResponsible" placeholder="Responsable">
+
+                    <button onclick="saveCapUsage()">
+                        Guardar Utilización
+                    </button>
+
+                </div>
+
+                <div class="table-card">
+                    <h3>Registro de Tapas</h3>
+                    <div id="capRecords"></div>
+                </div>
+
+            </section>
+
+
+            <!-- =========================================
+                 PERSONAL
+            ========================================== -->
+            <section id="staff" class="content-section">
+
+                <div class="module-buttons">
+
+                    <button onclick="selectStaff('Isaac')">Isaac</button>
+
+                    <button onclick="selectStaff('Jairo')">Jairo</button>
+
+                    <button onclick="selectStaff('Richard')">Richard</button>
+
+                    <button onclick="selectStaff('Liliana')">Liliana</button>
+
+                    <button onclick="selectStaff('Estefany')">Estefany</button>
+
+                </div>
+
+                <div class="form-card">
+
+                    <h3 id="staffTitle">Control de Personal</h3>
+
+                    <input type="date" id="staffDate">
+
+                    <input type="number" id="staffDays" placeholder="Días trabajados">
+
+                    <input type="number" id="staffSalary" placeholder="Sueldo">
+
+                    <input type="number" id="staffLoan" placeholder="Préstamos">
+
+                    <input type="number" id="staffPercentage" placeholder="Porcentaje %">
+
+                    <input type="text" id="staffTotal" placeholder="Total automático" readonly>
+
+                    <button onclick="calculateStaffTotal()">
+                        Calcular Total
+                    </button>
+
+                    <button onclick="saveStaffRecord()">
+                        Guardar Registro
+                    </button>
+
+                </div>
+
+                <div class="table-card">
+                    <h3>Registro de Personal</h3>
+                    <div id="staffRecords"></div>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- JS -->
+    <script src="script.js"></script>
+
+</body>
+</html>
